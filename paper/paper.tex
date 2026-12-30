@@ -1,0 +1,593 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\hypersetup{
+  pdfauthor={James Kurz},
+  pdftitle={The Multiplicative Merino-Welsh Conjecture for Multigraphs of Treewidth at Most Three}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\calT}{\mathcal{T}}
+\newcommand{\tw}{\operatorname{tw}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\parop}{\parallel}
+\newcommand{\serop}{\cdot}
+
+\title{\Large\bfseries\boldmath The Multiplicative Merino--Welsh Conjecture\\ for Multigraphs of Treewidth at Most Three}
+\author{James Kurz\thanks{Independent Researcher. Email: \texttt{james.kurz@gmail.com}. ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. Manuscript licensed under CC BY 4.0; verification scripts and certificates licensed under MIT.}}
+\date{December 30, 2026}
+
+\allowdisplaybreaks
+\emergencystretch=1.8em
+\raggedbottom
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Every finite loopless, bridgeless multigraph $G$ of treewidth at most three satisfies $T_G(2,0)\,T_G(0,2) \ge T_G(1,1)^2$, with equality precisely when every $2$-connected block consists of two parallel edges. The three evaluations count acyclic orientations, totally cyclic orientations, and maximal spanning forests, respectively. By planar duality, the same inequality and equality characterization hold for every finite loopless, bridgeless planar multigraph whose dual has treewidth at most three. This extends the treewidth-two result of Noble and Royle and the pathwidth-three result of Ok to partial $3$-trees with arbitrary edge multiplicities. The proof reduces local configurations to finite comparisons checked by exact integer arithmetic.
+\end{abstract}
+
+% =============================================================================
+\section{Introduction}
+\label{sec:intro}
+% =============================================================================
+
+For a finite multigraph $G=(V,E)$, let $T_G(x,y)$ be its Tutte polynomial. By classical theorems of Stanley~\cite{Stanley1973} and Las~Vergnas~\cite{LasVergnas1980}, the three evaluations
+\[
+  A(G) := T_G(2,0), \qquad C(G) := T_G(0,2), \qquad \tau(G) := T_G(1,1)
+\]
+count the acyclic orientations, the totally cyclic orientations, and the maximal spanning forests (spanning trees when $G$ is connected) of~$G$, respectively. Merino and Welsh~\cite{MerinoWelsh1999} conjectured in 1999 that every connected loopless, bridgeless multigraph $G$ satisfies
+\[
+  \max\{A(G),\,C(G)\} \;\ge\; \tau(G),
+\]
+and Conde and Merino~\cite{CondeMerino2009} proposed the stronger \emph{multiplicative Merino--Welsh conjecture}:
+\begin{equation}
+  A(G)\,C(G) \;\ge\; \tau(G)^2,
+  \qquad\text{equivalently}\qquad
+  \rho(G) := \frac{A(G)\,C(G)}{\tau(G)^2} \;\ge\; 1.
+  \label{eq:mw}
+\end{equation}
+When $G$ is a digon (two vertices joined by two parallel edges), $A(G)=2$, $C(G)=2$, and $\tau(G)=2$, giving $\rho(G)=1$. Because $A$, $C$, and $\tau$ multiply over $2$-connected blocks, every graph whose blocks are all digons attains equality in~\eqref{eq:mw}.
+
+Early general bounds were established by Thomassen~\cite{Thomassen2010} and Jackson~\cite{Jackson2010} (recently sharpened by Csikv\'ari~\cite{Csikvari2026}), while Beke, Cs\'aji, Csikv\'ari, and Pituk~\cite{BekeCsajiCsikvariPituk2024} disproved the matroid generalization of the Merino--Welsh conjecture, showing that graphic structure is indispensable. For graphs, Noble and Royle~\cite{NobleRoyle2014} proved~\eqref{eq:mw} for all series--parallel multigraphs (treewidth at most~$2$), and Ok~\cite{Ok2016} extended this via computer-assisted splitting formulas to multigraphs of pathwidth at most~$3$. In December 2026, two major papers settled complementary large classes of graphs: Chen~\cite{Chen2026} (\texttt{arXiv:2612.32558}) proved strict inequality $\rho(G)>1$ for all finite loopless, bridgeless multigraphs of minimum degree at least~$3$ (and with at most two degree-$2$ vertices), and da~Fonseca and Goyal~\cite{daFonsecaGoyal2026} (\texttt{arXiv:2612.39953}) proved~\eqref{eq:mw} for all bridgeless \emph{simple} graphs (and full $2$-subdivisions of bridgeless multigraphs), explicitly noting that the general multigraph case remains open. Related recent results cover chordal graphs~\cite{XuDongXu2026}, sparse and dense regimes~\cite{Vali2026}, and graphs of maximum degree at most~$4$~\cite{Goyal2026}.
+
+What remains open for general multigraphs is the interaction between parallel bundles and degree-$2$ vertices (subdivided paths) in graphs with mixed link types. In this paper we settle the multiplicative Merino--Welsh conjecture unconditionally for all multigraphs of treewidth at most~$3$, with arbitrary edge multiplicities and arbitrary mixtures of parallel edges and degree-$2$ vertices.
+
+\begin{theorem}[Main Theorem]
+\label{thm:main}
+Let $G$ be a finite loopless, bridgeless multigraph of treewidth at most~$3$. Then
+\[
+  T_G(2,0)\,T_G(0,2) \;\ge\; T_G(1,1)^2,
+\]
+with equality if and only if every $2$-connected block of $G$ is a digon.
+\end{theorem}
+
+Recall that a multigraph has treewidth at most~$3$ (equivalently, its underlying simple graph is a partial $3$-tree) if and only if it admits a tree decomposition whose bags have size at most~$4$. Since parallel edges do not alter treewidth, Theorem~\ref{thm:main} encompasses all series--parallel multigraphs, all multigraphs of pathwidth at most~$3$, and every partial $3$-tree with arbitrary edge multiplicities.
+
+\begin{corollary}[Planar duals of treewidth at most~$3$]
+\label{cor:dual}
+Let $G$ be a finite loopless, bridgeless planar multigraph whose planar dual $G^*$ has treewidth at most~$3$. Then $T_G(2,0)\,T_G(0,2) \ge T_G(1,1)^2$, with equality if and only if every $2$-connected block of $G$ is a digon.
+\end{corollary}
+
+\begin{proof}
+For any connected planar multigraph $G$ with planar dual $G^*$, $T_{G^*}(x,y)=T_G(y,x)$, so $A(G^*)=C(G)$, $C(G^*)=A(G)$, and $\tau(G^*)=\tau(G)$. Moreover, $G^*$ is loopless and bridgeless whenever $G$ is, and a $2$-connected planar graph is a digon if and only if its dual is a digon. Applying Theorem~\ref{thm:main} to each connected component of $G^*$ yields the claim.
+\end{proof}
+
+\paragraph{Method and verification scope.}
+The proof of Theorem~\ref{thm:main} is \emph{computer-assisted}, completely self-contained, and does not rely on~\cite{Chen2026}, \cite{daFonsecaGoyal2026}, or any unrefereed external theorem. After establishing the exterior cone generators (Section~\ref{sec:framework}) and link reductions (Section~\ref{sec:links}), every finite reduction step is encoded as an explicit rational or integer certificate obeying Cauchy--Schwarz inequalities across all extreme rays of the acyclic, totally cyclic, and spanning-forest cones (Section~\ref{sec:pieces}). Smooth tree decompositions and SPQR leaf torsos then force every $2$-connected reduced core of treewidth at most~$3$ to contain one of the certified configurations (Section~\ref{sec:proof}).
+
+All $28{,}233$ reduction certificates ($18$ two-link pairs, $3$ special link configurations, $46$ four-vertex $K_4$-torso configurations, and $28{,}166$ distinct three-terminal piece configurations covering $138{,}476$ raw cases) plus all $4{,}096$ $K_4$ cores and $10$ two-link closed cores are verified in exact arbitrary-precision integer arithmetic by a $358$-line pure Python standard-library verifier (\texttt{verify/verify\_tw3.py}) that shares no code with certificate search, enumerates every case from scratch, cross-checks random gluings against brute-force Tutte state sums and orientations, and rejects $112/112$ corrupted or misapplied negative controls (Section~\ref{sec:verify}). In Section~\ref{sec:subdivision}, we include a short elementary five-line $16/17$ subdivision inequality (unconditional) and an additional corollary conditional on Chen's $\rho(2K)\ge 7/4$ bound~\cite{Chen2026}.
+
+% =============================================================================
+\section{Comparison Principle and Exterior Quotient Cones}
+\label{sec:framework}
+% =============================================================================
+
+Let $\calT$ denote the class of finite loopless, bridgeless multigraphs of treewidth at most~$3$. For $G\in\calT$, write $A(G):=T_G(2,0)$, $C(G):=T_G(0,2)$, $\tau(G):=T_G(1,1)$, and $\rho(G):=A(G)C(G)/\tau(G)^2$. Note that $A(G),C(G),\tau(G)\ge 1$ for every $G\in\calT$ (taking the empty graph to have $A=C=\tau=1$).
+
+\subsection{Minimal counterexample and terminal decompositions}
+
+Suppose Theorem~\ref{thm:main} fails in $\calT$, or more generally that there exists $G\in\calT$ with $\rho(G)<1$. Choose $G\in\calT$ with $\rho(G)<1$ first minimizing the number of edges $|E(G)|$, and subject to that minimizing $\rho(G)$. Set $\rho_0 := \rho(G) < 1$. Then every graph $H\in\calT$ with $|E(H)|\le |E(G)|$ satisfies
+\begin{equation}
+  \rho(H) \;\ge\; \rho_0,
+  \qquad\text{i.e.,}\qquad
+  \tau(H) \;\le\; \sqrt{\frac{A(H)\,C(H)}{\rho_0}}.
+  \label{eq:min-ce}
+\end{equation}
+Because $A$, $C$, and $\tau$ multiply over connected components and $2$-connected blocks, and every block of a graph in $\calT$ also lies in $\calT$, the minimal counterexample $G$ must be $2$-connected (and in particular connected with $|V(G)|\ge 2$).
+
+Consider an edge-disjoint decomposition $G = F \cup N$, where the \emph{exterior} $F$ and the \emph{piece} $N$ share a set $t = V(F)\cap V(N)$ of $r:=|t|\in\{2,3\}$ \emph{terminals}, and $F$ is \emph{connected}. Let $\Pi_r$ be the lattice of set partitions of $t$ ($|\Pi_2|=2$, $|\Pi_3|=5$). For each $\pi\in\Pi_r$, let $F/\pi$ be the multigraph obtained from $F$ by identifying vertices within each block of $\pi$ (retaining any resulting loops and parallel edges), and set
+\[
+  a_\pi := A(F/\pi), \qquad d_\pi := C(F/\pi), \qquad b_\pi := \tau(F/\pi).
+\]
+Recall the subset-expansion formula for the Tutte polynomial of a connected graph $H=(V,E)$:
+\[
+  T_H(x,y) \;=\; \sum_{S\subseteq E} (x-1)^{k(S)-1}\,(y-1)^{|S|-|V|+k(S)},
+\]
+where $k(S)$ is the number of connected components of $(V,S)$ and $|S|-|V|+k(S)$ is its nullity. Evaluating at $(2,0)$, $(0,2)$, and $(1,1)$ gives $(x-1,y-1)=(1,-1)$, $(-1,1)$, and $(0,0)$, respectively (with $0^0:=1$). Partitioning edge subsets $S\subseteq E(G)$ into $S_F\subseteq E(F)$ and $S_N\subseteq E(N)$, and grouping $S_N$ by the partition $\pi\in\Pi_r$ induced on $t$ by the components of $(V(N), S_N)$, we obtain linear functionals
+\begin{equation}
+  A(G) = \sum_{\pi\in\Pi_r}\alpha_\pi(N)\,a_\pi,
+  \qquad
+  C(G) = \sum_{\pi\in\Pi_r}\delta_\pi(N)\,d_\pi,
+  \qquad
+  \tau(G) = \sum_{\pi\in\Pi_r}\beta_\pi(N)\,b_\pi,
+  \label{eq:functional}
+\end{equation}
+where the integer row vectors $\alpha(N), \delta(N), \beta(N)\in\mathbb{Z}^{\Pi_r}$ depend solely on the piece $N$ (with its labelled terminals~$t$). Explicitly, each subset $S_N\subseteq E(N)$ inducing $\pi$ on $t$ with $c_{\mathrm{int}}(S_N)$ terminal-free connected components and nullity $\nu(S_N)$ contributes
+\[
+  (1)^{c_{\mathrm{int}}}(-1)^{\nu} \text{ to }\alpha_\pi(N),\qquad
+  (-1)^{c_{\mathrm{int}}}(1)^{\nu} \text{ to }\delta_\pi(N),\qquad
+  \mathbf{1}[c_{\mathrm{int}}=0,\ \nu=0] \text{ to }\beta_\pi(N).
+\]
+Replacing $N$ by any other $r$-terminal piece $N_i$ on the same terminals $t$ produces a graph $G_i = F \cup N_i$ whose invariants are given by~\eqref{eq:functional} with the \emph{same} exterior vectors $(a,d,b)$ and new piece rows $(\alpha^{(i)}, \delta^{(i)}, \beta^{(i)})$.
+
+\begin{lemma}[Cauchy--Schwarz Comparison Certificate]
+\label{lem:cert}
+Let $G = F\cup N\in\calT$ be a minimal counterexample satisfying~\eqref{eq:min-ce} with connected exterior $F$ meeting $N$ in $t$. Suppose there exist replacement pieces $N_1,\dots,N_s$ on $t$ and nonnegative rational numbers $u_i, v_i, w_i \ge 0$ with $u_i v_i \ge w_i^2$ for every $i=1,\dots,s$ such that:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=1pt]
+  \item Every replacement graph $G_i := F\cup N_i$ lies in $\calT$ and satisfies $|E(G_i)| \le |E(G)|$.
+  \item With $\alpha=\alpha(N)$, $\delta=\delta(N)$, $\beta=\beta(N)$ and $\alpha^{(i)}=\alpha(N_i)$, $\delta^{(i)}=\delta(N_i)$, $\beta^{(i)}=\beta(N_i)$,
+  \begin{equation}
+    \sum_{i=1}^s u_i\,(\alpha^{(i)}\cdot a) \;\le\; \alpha\cdot a,
+    \qquad
+    \sum_{i=1}^s v_i\,(\delta^{(i)}\cdot d) \;\le\; \delta\cdot d,
+    \qquad
+    \sum_{i=1}^s w_i\,(\beta^{(i)}\cdot b) \;>\; \beta\cdot b.
+    \label{eq:cert-ineq}
+  \end{equation}
+\end{enumerate}
+Then no such minimal counterexample $G$ can exist; we call $N$ \emph{reducible}.
+\end{lemma}
+
+\begin{proof}
+By~\eqref{eq:min-ce} and~(i), each $G_i$ satisfies $\tau(G_i)\le \sqrt{A(G_i)C(G_i)/\rho_0}$. Applying~\eqref{eq:cert-ineq}, $w_i\le \sqrt{u_i v_i}$, and the Cauchy--Schwarz inequality gives
+\begin{align*}
+  \tau(G)^2
+  \;<\; \Biggl(\sum_{i=1}^s w_i\,\tau(G_i)\Biggr)^{\!2}
+  &\;\le\; \frac{1}{\rho_0}\Biggl(\sum_{i=1}^s \sqrt{u_i A(G_i)}\,\sqrt{v_i C(G_i)}\Biggr)^{\!2} \\
+  &\;\le\; \frac{1}{\rho_0}\Biggl(\sum_{i=1}^s u_i A(G_i)\Biggr)\Biggl(\sum_{i=1}^s v_i C(G_i)\Biggr)
+  \;\le\; \frac{A(G)\,C(G)}{\rho_0}
+  \;=\; \tau(G)^2,
+\end{align*}
+a contradiction.
+\end{proof}
+
+\subsection{Finite generating cones for exterior vectors}
+
+To verify~\eqref{eq:cert-ineq} uniformly over \emph{all} connected exteriors $F$ without knowing $F$, it suffices to verify the three linear inequalities on finite sets of generators spanning convex cones that contain every realizable vector $a(F)$, $d(F)$, and $b(F)$ (with strict positivity on the $b$-cone since $b(F)$ is a nonzero nonnegative combination of its generators whenever $F$ is connected).
+
+\begin{lemma}[Exterior Cone Generators]
+\label{lem:cones}
+Let $F$ be any finite connected multigraph containing a distinguished set $t$ of $r\in\{2,3\}$ terminals. Then the quotient vectors $a=(A(F/\pi))_{\pi\in\Pi_r}$, $d=(C(F/\pi))_{\pi\in\Pi_r}$, and $b=(\tau(F/\pi))_{\pi\in\Pi_r}$ satisfy:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em,itemsep=2pt]
+  \item \emph{Acyclic cone ($\mathcal{G}_A$):} $a$ is a nonnegative integer linear combination of the vectors $a(L)=(A(L/\pi))_{\pi\in\Pi_r}$ as $L$ ranges over all simple graphs on vertex set~$t$ ($2$ generators for $r=2$; $8$ generators for $r=3$).
+  \item \emph{Totally cyclic cone ($\mathcal{G}_D$):} $d$ is a nonnegative integer linear combination of the vectors $d(T)=(C(T/\pi))_{\pi\in\Pi_r}$ as $T$ ranges over all trees carrying the terminal labels $t$ (allowing terminals to share vertices) whose unlabelled vertices all have degree at least~$3$ ($2$ generators for $r=2$; $8$ generators for $r=3$).
+  \item \emph{Spanning-tree cone ($\mathcal{G}_B$):} $b$ is a nonzero nonnegative integer linear combination of the vectors $b^{(\sigma)}\in\{0,1\}^{\Pi_r}$ indexed by $\sigma\in\Pi_r$, where $b^{(\sigma)}_\pi = 1$ if $\sigma\vee\pi = \hat{1}$ (the one-block partition) and $\rk(\sigma)+\rk(\pi)=r-1$, and $0$ otherwise ($2$ generators for $r=2$; $5$ generators for $r=3$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Part~(a).} If $F$ has a loop, then $F/\pi$ has a loop for every $\pi\in\Pi_r$, so $a=0$, which lies in the cone. If $F$ has parallel edges, replacing each parallel class by a single edge leaves $A(F/\pi)$ unchanged for every $\pi$ (parallel edges force the same orientation in any acyclic orientation). Now suppose $F$ has a non-terminal vertex $v\notin t$. If $v$ is isolated, deleting $v$ leaves every $A(F/\pi)$ unchanged. Otherwise let $e=vw$ be an edge incident to $v$. For every loopless multigraph $M$ and every loopless edge $e\in E(M)$ (whether $e$ is a bridge or not), each acyclic orientation of $M\setminus e$ extends to $M$ in one way if a directed path joins the endpoints of $e$, and in two ways otherwise; the latter orientations biject with the acyclic orientations of $M/e$, giving $A(M)=A(M\setminus e)+A(M/e)$ unconditionally. Applying this identity simultaneously across all $\pi\in\Pi_r$ gives $a(F)=a(F\setminus e)+a(F/e)$, where $F/e$ retains all terminal labels (since $v\notin t$). Inducting on $|E(F)|+|V(F)\setminus t|$ reduces every $a(F)$ to a nonnegative integer combination of simple graphs $L$ on vertex set~$t$. For $r=3$, there are $2^{\binom{3}{2}}=8$ simple graphs on $t$. For $r=2$, the two simple graphs on $\{0,1\}$ give $a(\bar K_2)=(1,1)$ and $a(K_2)=(2,0)$, whose nonnegative cone is equivalently $\{a\in\mathbb{R}^2 : a_{\rm sep}\ge a_{\rm id}\ge 0\}$.
+
+\emph{Part~(b).} For any connected multigraph $M$, if $e$ is a loop of $M$, then $e$ remains a loop in every $M/\pi$ and multiplies $C(M/\pi)$ by~$2$ (either orientation of a loop preserves strong connectivity). If $e$ is a non-loop, non-bridge edge of $M$, then $M\setminus e$ remains connected and $e$ is neither a loop nor a bridge in any quotient $M/\pi$ unless $\pi$ identifies its endpoints, in which case $e$ becomes a loop in $M/\pi$ and $C((M/\pi)\setminus e)=C((M/\pi)/e)=\frac{1}{2}C(M/\pi)$. In both cases the Tutte deletion--contraction law at $(0,2)$ gives $C(M/\pi)=C((M\setminus e)/\pi)+C((M/e)/\pi)$ simultaneously for every $\pi\in\Pi_r$. Iteratively discarding loops (multiplying by~$2$) and branching on non-bridge edges reduces $d(F)$ to a nonnegative integer combination of vectors $d(T)$ for connected graphs $T$ with no non-bridge edges, i.e., trees $T$ carrying the terminal labels~$t$. Any unlabelled leaf of $T$ is incident to a bridge that remains a bridge in every $T/\pi$, yielding $d(T)=0$. Any unlabelled degree-$2$ vertex of $T$ subdivides an edge $f$ into $f_1,f_2$; in every quotient $T/\pi$, $f_1$ and $f_2$ are in series, so $C(T/\pi)=C((T/f_1)/\pi)$ (in any totally cyclic orientation they must be directed consistently through the degree-$2$ vertex). Contracting all unlabelled degree-$2$ vertices leaves a tree whose unlabelled vertices have degree at least~$3$. For $r=3$, the only such labelled trees are: a single vertex carrying all $3$ labels ($1$ tree), an edge separating one label from the other two ($3$ trees), a $2$-edge path with one terminal in the middle ($3$ trees), and a tripod with one unlabelled degree-$3$ center ($1$ tree), totaling $8$ generators. For $r=2$, the two trees are a single vertex carrying both labels, giving $(1,1)$, and a single edge joining the two labels, giving $(0,2)$; their nonnegative cone is $\{d\in\mathbb{R}^2 : 0\le d_{\rm sep}\le d_{\rm id}\}$.
+
+\emph{Part~(c).} Because $F$ is connected, $F$ has at least one spanning tree, and a spanning tree of $F/\pi$ is an edge subset $S\subseteq E(F)$ that is acyclic in $F/\pi$ and connects all vertices of $F/\pi$. Equivalently, $S$ is a spanning forest of $F$ with $k(S)$ components, each containing at least one terminal (otherwise $S$ cannot connect $F/\pi$), whose induced partition $\sigma\in\Pi_r$ on $t$ satisfies $\sigma\vee\pi=\hat{1}$ and $\rk(\sigma)+\rk(\pi)=r-1$ (where $\rk(\tau):=r-|\tau|$ is the number of edges in a spanning forest realizing $\tau$). Grouping all such spanning forests $S$ of $F$ by their induced partition $\sigma\in\Pi_r$ writes $b=\sum_{\sigma\in\Pi_r} c_\sigma b^{(\sigma)}$ with $c_\sigma\in\mathbb{Z}_{\ge 0}$, and $c_{\hat{1}}=\tau(F)\ge 1$ because $F$ is connected. Thus $b$ is a nonzero nonnegative combination of the $|\Pi_r|$ generators $b^{(\sigma)}$.
+\end{proof}
+
+Note that for $r=2$ with $t=\{0,1\}$, ordering $\Pi_2 = (\{0|1\},\{01\})$ as $(\text{sep},\text{id})$, the cone checks in Lemma~\ref{lem:cert} for slack vectors $s_A = \alpha - \sum u_i \alpha^{(i)}$, $s_D = \delta - \sum v_i \delta^{(i)}$, and $s_B = \sum w_i \beta^{(i)} - \beta$ reduce directly to
+\begin{equation}
+  s_{A,0} \ge 0,\quad s_{A,0}+s_{A,1} \ge 0,\qquad
+  s_{D,1} \ge 0,\quad s_{D,0}+z_0 s_{D,1} \ge 0,\qquad
+  s_{B,0} > 0,\quad s_{B,1} > 0,
+  \label{eq:2term-cone}
+\end{equation}
+with $z_0 = 1$ in general, and with $z_0 = 2$ whenever we know additionally that $C(F/01)\ge 2 C(F)$ (so $d$ lies in the tighter cone spanned by $(0,1)$ and $(1,2)$).
+
+% =============================================================================
+\section{Link Reduction and the Reduced Core \texorpdfstring{$H''$}{H''}}
+\label{sec:links}
+% =============================================================================
+
+We use standard shorthand for two-terminal multigraphs (\emph{links}) between distinct terminals $x,y$:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+  \item $E$: a single edge $xy$ (cost~$1$);
+  \item $P$: a digon, i.e., $2$ parallel edges between $x$ and $y$ (cost~$2$);
+  \item $S$: a $2$-edge path between $x$ and $y$ through one internal degree-$2$ vertex (cost~$2$);
+  \item $3$: a triple bundle of $3$ parallel edges between $x$ and $y$ (cost~$3$);
+  \item $L$: a $3$-edge path between $x$ and $y$ (cost~$3$);
+  \item $R = P \serop P$: two digons in series through one internal vertex (cost~$4$);
+  \item $T = S \parop S$: two $2$-edge paths in parallel between $x$ and $y$ (cost~$4$).
+\end{itemize}
+Here $X\parop Y$ denotes the parallel composition (identifying the terminals of $X$ and $Y$), and $X\serop Y$ denotes the series composition (gluing one terminal of $X$ to one terminal of $Y$ as a new internal vertex). For any two-terminal link $X$, its transfer functional~\eqref{eq:functional} over $\Pi_2=(\{0|1\},\{01\})$ is specified by three pairs $(o,s)$ for $(A,C,\tau)$:
+\begin{center}
+\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Link & $E$ & $P$ & $S$ & $3$ & $L$ & $R=P\serop P$ & $T=S\parop S$ \\
+\midrule
+Cost $|E|$ & $1$ & $2$ & $2$ & $3$ & $3$ & $4$ & $4$ \\
+$A$: $(o_A, s_A)$ & $(1,1)$ & $(1,1)$ & $(3,1)$ & $(1,1)$ & $(7,1)$ & $(3,1)$ & $(9,5)$ \\
+$C$: $(o_C, s_C)$ & $(1,1)$ & $(1,3)$ & $(1,1)$ & $(1,7)$ & $(1,1)$ & $(5,9)$ & $(1,3)$ \\
+$\tau$: $(o_\tau, s_\tau)$ & $(1,1)$ & $(1,2)$ & $(2,1)$ & $(1,3)$ & $(3,1)$ & $(4,4)$ & $(4,4)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular, $A(F\cup X) = o_A A(F) + s_A A(F/xy)$, and similarly for $C$ and $\tau$. We also write $O$ for deletion (no edges between $x,y$: $(o,s)=(1,0)$ for all three axes, cost~$0$) and $C_0$ for contraction (identifying $x$ and $y$: $(o,s)=(0,1)$ for all three axes, cost~$0$).
+
+\begin{lemma}[Step 1: Every edge lies in a digon or a $2$-edge series class]
+\label{lem:step1}
+Let $G\in\calT$ be a minimal counterexample. Then $G$ is not a single parallel bundle or a single cycle, and every edge of $G$ belongs either to a parallel class of size~$2$ (a digon $P$) or to a series class of size~$2$ (a $2$-edge path $S$, up to cycle-matroid isomorphism).
+\end{lemma}
+
+\begin{proof}
+If $G$ is a single $j$-edge parallel bundle ($j\ge 2$) or a $j$-cycle ($j\ge 2$), then $\{A(G),C(G)\} = \{2, 2^j-2\}$ and $\tau(G)=j$, so $A(G)C(G) = 2(2^j-2) \ge j^2 = \tau(G)^2$ for all $j\ge 2$ (strict for $j\ge 3$ by induction), contradicting $\rho(G)<1$.
+
+Next, suppose an edge $e\in E(G)$ has neither a parallel edge nor a series mate (i.e., $e$ forms no $2$-cut with another edge). Then $G\setminus e$ is bridgeless (no $2$-cut contains $e$) and $G/e$ is loopless (no parallel edge to $e$). Since $\tw$ is minor-monotone, both $G\setminus e$ and $G/e$ lie in $\calT$ with $|E(G)|-1$ edges. By deletion--contraction, $A(G)=A(G\setminus e)+A(G/e)$, $C(G)=C(G\setminus e)+C(G/e)$, and $\tau(G)=\tau(G\setminus e)+\tau(G/e)$. By Cauchy--Schwarz,
+\[
+  \tau(G)^2 \;=\; (\tau(G\setminus e)+\tau(G/e))^2
+  \;\le\; \frac{1}{\rho_0}\bigl(A(G\setminus e)+A(G/e)\bigr)\bigl(C(G\setminus e)+C(G/e)\bigr)
+  \;=\; \frac{A(G)C(G)}{\rho_0},
+\]
+with strict inequality unless $A(G\setminus e)/C(G\setminus e) = A(G/e)/C(G/e)$ and $\rho(G\setminus e)=\rho(G/e)=\rho_0$; even better, since $|E(G\setminus e)|,|E(G/e)|<|E(G)|$, minimality of $|E(G)|$ gives $\rho(G\setminus e)\ge 1$ and $\rho(G/e)\ge 1$, whence $\rho(G)\ge \min(\rho(G\setminus e),\rho(G/e))\ge 1$, a contradiction.
+
+Suppose $G$ has a parallel bundle of $j\ge 4$ edges between $x$ and $y$, and let $F$ be the connected exterior obtained by deleting all $j$ edges. Let $G'$ be obtained by deleting $2$ of the $j$ edges; since $j-2\ge 2$, $G'\in\calT$ with $|E(G')|<|E(G)|$. Then $A(G)=A(F)+A(F/xy)=A(G')$, while
+\[
+  C(G) = C(F)+(2^j-1)C(F/xy) \;\ge\; 4\bigl(C(F)+(2^{j-2}-1)C(F/xy)\bigr) = 4\,C(G')
+\]
+because $C(F/xy)\ge C(F)$ and $2^j-1 = 4(2^{j-2}-1)+3$, and
+\[
+  \tau(G) = \tau(F)+j\tau(F/xy) \;<\; \frac{j}{j-2}\bigl(\tau(F)+(j-2)\tau(F/xy)\bigr) \;\le\; 2\,\tau(G').
+\]
+Hence $\rho(G) > \rho(G') \ge 1$, a contradiction.
+
+Dually, suppose $G$ has a series class of $j\ge 4$ edges. Replacing $G$ by a graph with the same cycle matroid (contracting all but one edge of the series class and subdividing it $j-1$ times) preserves $A$, $C$, $\tau$, $|E|$, $2$-connectivity, and treewidth at most~$3$ (subdividing an edge never increases treewidth above~$2$). Let $F$ be the connected exterior obtained by deleting the $j$-edge path between $x$ and $y$, and let $G'$ be obtained by contracting $2$ edges of the path ($j-2\ge 2$, so $G'\in\calT$ with $|E(G')|<|E(G)|$). Then $C(G)=C(F)+C(F/xy)=C(G')$, while $A(F)\ge A(F/xy)$ gives
+\[
+  A(G) = (2^j-1)A(F)+A(F/xy) \;\ge\; 4\bigl((2^{j-2}-1)A(F)+A(F/xy)\bigr) = 4\,A(G'),
+\]
+and $\tau(G)=j\tau(F)+\tau(F/xy) < \frac{j}{j-2}\tau(G') \le 2\tau(G')$. Thus $\rho(G) > \rho(G') \ge 1$, a contradiction.
+
+Finally, a parallel bundle of size~$3$ ($3$) is eliminated by exact certificate \texttt{triple bundle} in \texttt{verify/links\_cert.json} (which uses no deletion $O$, so no bridge can be introduced in $F$, and contraction $C_0$ is legal because $x,y$ have no direct edge in $F$), and a series class of size~$3$ ($L$) is eliminated by exact certificate \texttt{3-path} (which uses no contraction $C_0$, so no loop can appear, and deletion $O$ is legal because $F$ has no bridge, as otherwise $G$ would have a series class of size at least~$4$). Since every edge lies in a parallel or series class of size~$2$, replacing non-contiguous series pairs by contiguous $2$-edge paths (which preserves the cycle matroid, $\rho$, $|E|$, and $\tw\le 3$) represents $G$ as a multigraph core $H$ whose edges are links of type $P$ or~$S$.
+\end{proof}
+
+\begin{lemma}[Step 2: Simple reduced core $H''$ with no $2$-link cut]
+\label{lem:step2}
+Let $G\in\calT$ be a minimal counterexample represented as a core of links over $\{P,S,R,T\}$, with maximal contractions of $P\serop P$ into $R$ and $S\parop S$ into $T$. Then the resulting reduced core $H''$ is a simple $2$-connected graph with $|V(H'')|\ge 4$, minimum degree $\delta(H'')\ge 3$, and no $2$-link edge cut.
+\end{lemma}
+
+\begin{proof}
+Consider any parallel pair $X\parop Y$ or series pair $X\serop Y$ with $X,Y\in\{P,S,R,T\}$ other than $P\serop P=R$ and $S\parop S=T$ ($18$ pairs total: $9$ parallel pairs and $9$ series pairs). Each of these $18$ pairs has an exact rational comparison certificate in \texttt{verify/links\_cert.json} satisfying~\eqref{eq:2term-cone} with $z_0=1$, verified by \texttt{verify\_tw3.py links}:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Parallel pairs $X\parop Y$:} None of the $9$ certificates uses deletion $O$, so no bridge can be created in $F$. Contraction $C_0$ is legal: if the parallel class of $H''$ between $x$ and $y$ contains a link $P$, choose it as one of $X,Y$, ensuring $F$ has no direct $xy$-edge (since $G$ has no parallel bundle of size $\ge 3$ by Lemma~\ref{lem:step1}); otherwise all links in the parallel class have internal vertices, so $F$ again has no direct $xy$-edge and contracting $xy$ creates no loop.
+  \item \emph{Series pairs $X\serop Y$:} None of the $9$ certificates uses contraction $C_0$, so no loop can appear even if $x,y$ are adjacent in $F$. Deletion $O$ is legal: a series class of links in $H''$ contains at most one $S$-link (two $S$-links in series form a $4$-edge series class in $G$, excluded by Lemma~\ref{lem:step1}); choosing that $S$-link (if present) as one of $X,Y$ ensures $F$ has no bridge.
+  \item \emph{Closed two-link cores:} If $F$ is empty (so $H''$ has $2$ vertices joined by two links $X,Y\in\{P,S,R,T\}$), all $10$ unordered pairs satisfy $\rho>1$, verified directly by \texttt{verify\_tw3.py small}.
+\end{itemize}
+Moreover, if $H''$ has a non-adjacent $2$-link cut $\{X,Y\}$, then in the cycle matroid of $G$ the two links $X$ and $Y$ are in series. Contracting $Y$ (merging the two sides across $Y$) and replacing $X$ by $X\serop Y$ produces a graph $G'$ with the exact same cycle matroid (hence the same $A,C,\tau,|E|$). To see that $\tw(G')\le 3$, note that contracting $Y$ and shrinking $X$ to a single edge $ab$ yields a minor of $G$ of treewidth at most~$3$, so it admits a width-$3$ tree decomposition with a bag containing $\{a,b\}$. Subdividing $ab$ by the middle vertex $w$ of $X\serop Y$ requires only attaching the bag $\{a,b,w\}$, and expanding each link $X,Y\in\{P,S,R,T\}$ into its internal vertices attaches bags of size at most~$3$. Thus $G'\in\calT$ is also a minimal counterexample and has an adjacent series pair $X\serop Y$, which is excluded unless $X=Y=P$ (which would merge into a single $R$-link, contradicting maximality of the reduced core).
+
+Hence $H''$ has no parallel links (simple), no degree-$2$ vertices ($\delta(H'')\ge 3$), and no $2$-link cut. Since $H''$ is simple with $\delta(H'')\ge 3$, it has at least $4$ vertices, and $2$-connectivity of $G$ implies $2$-connectivity of $H''$.
+\end{proof}
+
+\begin{lemma}[Step 3: Cut-restricted $S$-link exclusion]
+\label{lem:step3}
+In a minimal counterexample $G\in\calT$, no $S$-link lies in an edge cut of $G$ that contains at most $2$ other edges.
+\end{lemma}
+
+\begin{proof}
+Suppose an $S$-link between terminals $x,y$ lies in an edge cut of $G$ with at most $2$ other edges, and set $F := G - S$. Then $F$ is connected (as $G$ is $2$-connected) and $x,y$ are separated in $F$ by a cut $K$ of at most $2$ edges. We claim that
+\begin{equation}
+  C(F/xy) \;\ge\; 2\,C(F).
+  \label{eq:z2}
+\end{equation}
+If $|K|\le 1$, then $F$ has a bridge (or is disconnected), so $C(F)=0$ and~\eqref{eq:z2} is trivial. Otherwise $K=\{f,g\}$ is a $2$-edge cut of $F$ separating $x$ from $y$. Expand every edge of $E(F)\setminus\{f,g\}$ simultaneously in $F$ and $F/xy$ by deletion--contraction: each non-loop edge branches into two smaller pairs, and each loop multiplies both sides by~$2$ (if an edge becomes a loop in $F$, it is also a loop in $F/xy$; if it is not a loop in $F$ but becomes a loop in $F/xy$, deleting/contracting it in $F$ gives $C(M)=C(M\setminus e)+C(M/e)$ while in $F/xy$ the loop gives $C(M/xy)=2C((M/xy)\setminus e)=C((M\setminus e)/xy)+C((M/e)/xy)$, matching term by term!). At the leaves of this expansion, every remaining edge is either a loop or in $\{f,g\}$, so after factoring out shared loops we arrive at two vertices joined by $f$ and $g$ in $F$ (which has $C=2$), whereas in $F/xy$ both $f$ and $g$ are loops (which has $C=2^2=4$). Thus $C(F/xy)\ge 2C(F)$ (indeed equality holds on the $2$-cut leaves, and any branch where $F$ acquires a bridge gives $0$ on the left and $\ge 0$ on the right).
+
+Therefore the exterior vector $d=(C(F),C(F/xy))$ satisfies~\eqref{eq:2term-cone} with $z_0=2$. Exact certificate \texttt{S z>=2} in \texttt{verify/links\_cert.json} (verified by \texttt{verify\_tw3.py links}) satisfies~\eqref{eq:2term-cone} with $z_0=2$ using only two replacements: deletion $O$ ($F$ itself) and the digon $P=(e\parop e)$ ($F\cup P$). Both replacements are legal: $F$ is bridgeless (any bridge $f$ of $F$ would lie in series with $S$, forming a series class of size at least~$3$ in $G$, excluded by Lemma~\ref{lem:step1}), neither replacement contracts terminals, $|E(F)|<|E(F\cup P)|=|E(G)|$, and $\tw(F),\tw(F\cup P)\le 3$ (since $F+xy$ is a minor of $G$). By Lemma~\ref{lem:cert}, no such $S$-link exists.
+\end{proof}
+
+% =============================================================================
+\section{Three-Terminal Pieces and Certified Exhaustion}
+\label{sec:pieces}
+% =============================================================================
+
+Let $N$ be a three-terminal piece of the reduced core $H''$ with terminal set $t=\{t_0,t_1,t_2\}$ and connected exterior $F$ in $G$. For each $i\in\{0,1,2\}$, let $\mu_i$ be the number of edges of $G$ incident to terminal $t_i$ inside~$N$: each link $P,R,T$ incident to $t_i$ contributes~$2$ to $\mu_i$, while each link $S$ incident to $t_i$ contributes~$1$.
+
+\begin{lemma}[Legality of three-terminal comparisons]
+\label{lem:legality}
+Let $N$ be a three-terminal piece of $H''$ with connected exterior $F$ and internal terminal edge-counts $\mu_0,\mu_1,\mu_2$. Let $N'$ be a replacement piece on $t$ constructed from links in $\{E,P,S,3,L,R,T\}$ between pairs of terminals together with at most one new internal center vertex $c$ joined by at least $3$ links to distinct terminals (and no terminal contractions), with $|E(N')|\le |E(N)|$. Assume that every terminal $t_i$ with $\mu_i\ge 3$ is connected to at least one other terminal inside~$N'$. Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=1pt]
+  \item $F\cup N'$ is loopless and bridgeless.
+  \item If $F$ admits a tree decomposition of width at most~$3$ having a bag containing $t$, then $\tw(F\cup N')\le 3$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Part~(i).} Because $N'$ performs no terminal contractions and uses only loopless links between distinct vertices, $F\cup N'$ is loopless. Every edge inside $N'$ lies either in a parallel link ($P,3,R,T$), or in a $2$- or $3$-edge path between two terminals (which are already connected through the connected exterior $F$), or on an arm from the new center $c$ (which has at least $3$ arms to distinct terminals connected via $F$); hence no edge of $N'$ can be a bridge of $F\cup N'$. Suppose an edge $f\in E(F)$ is a bridge of $F\cup N'$. Then $f$ is a bridge of $F$, so $F\setminus f$ has two components, one of which contains a single terminal $t_i$ (since $|t|=3$ and $F$ is connected; if all three terminals lay on one side, $f$ would already be a bridge of $G$). Moreover, $t_i$ cannot be connected to either of the other two terminals inside $N'$, so by hypothesis $\mu_i \le 2$. On the other hand, in $G=F\cup N$, the edge $f$ and the $\mu_i$ edges of $N$ incident to $t_i$ form an edge cut of $G$. Since $f$ is a bridge of $F$ and $G$ is bridgeless, $f$ has no parallel mate in $G$, so by Lemma~\ref{lem:step1} $f$ must be half of an $S$-link of $H''$. That $S$-link then lies in a cut of $G$ with at most $\mu_i\le 2$ other edges, contradicting Lemma~\ref{lem:step3}.
+
+\emph{Part~(ii).} Start from a tree decomposition of $F$ of width at most~$3$ containing a bag $B\supseteq t$. If $N'$ has a new center $c$, attach the bag $t\cup\{c\}$ (of size~$4$) to~$B$. Every link $X$ of $N'$ joins two vertices $u,v$ lying together in either $B$ or $t\cup\{c\}$; replacing $uv$ by the internal vertices of $X\in\{E,P,S,3,L,R,T\}$ attaches bags of size at most~$3$ (a $3$-edge path $L$ attaches $\{u,w_1,v\}$ and $\{w_1,w_2,v\}$; $S,R,T$ attach bags of size~$3$). Thus $\tw(F\cup N')\le 3$.
+\end{proof}
+
+Five finite families are certified in exact integer arithmetic by \texttt{verify/\allowbreak verify\_tw3.py}:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{V1 (Cubic stars):} A single internal vertex $c$ joined to the three terminals $t_0,t_1,t_2$ by three links from $\{P,S,R,T\}$ ($20$ unordered multisets). Sixteen of the twenty stars are reducible; the only four irreducible cubic stars are
+  \[
+    \mathcal{I} \;:=\; \{\text{PPP},\ \text{PPS},\ \text{PPR},\ \text{PRR}\}.
+  \]
+  Up to terminal permutation, these four multisets yield $1+3+3+3=10$ labelled irreducible stars.
+  \item \textbf{V2 (Joins of two irreducible stars):} Two distinct internal vertices $c_1,c_2$, each forming an irreducible star from $\mathcal{I}$ on the same terminal triple $t$ ($10\times 10 = 100$ raw labelled joins). All are reducible.
+  \item \textbf{V3 (Center $c$ with $1$--$3$ irreducible sub-stars):} An internal center vertex $c$ joined to $t$ by optional links (each in $\{\emptyset,P,S,R,T\}$) together with $n_s\in\{1,2,3\}$ irreducible stars from $\mathcal{I}$ placed on distinct triples $\{c,t_i,t_j\}$, such that $c$ has core degree at least~$3$ (counting direct links to $t$ plus incident sub-stars) and every terminal $t_i$ is attached to at least one link or sub-star. All are reducible.
+  \item \textbf{V4 (Four-vertex $K_4$-minus-an-edge torsos):} Two-terminal pieces formed by $K_4$ minus one virtual edge $xy$, whose two internal vertices $u,v$ each carry an irreducible cubic star from $\mathcal{I}$ (sharing the link $uv$). There are $46$ ordered labelings; all $46$ are reducible using neither deletion $O$ nor contraction $C_0$.
+  \item \textbf{V5 (Closed $K_4$ cores):} Complete graph $K_4$ with each of its $6$ edges replaced by a link from $\{P,S,R,T\}$ ($4^6 = 4{,}096$ cores). Every such graph satisfies $\rho(G)\ge \frac{121104}{42025} > 2.8817$.
+\end{itemize}
+
+\begin{proposition}[Certified Exhaustion V1--V5]
+\label{prop:certified}
+Every configuration in families \textup{V1} (except $\mathcal{I}$), \textup{V2}, \textup{V3}, and \textup{V4} is reducible under Lemma~\ref{lem:cert} via legal comparisons obeying Lemma~\ref{lem:legality} (and using neither $O$ nor $C_0$ in \textup{V4}). Families \textup{V1}--\textup{V3} comprise $138{,}476$ raw cases collapsing to $28{,}166$ distinct canonical signatures under terminal permutation, all certified in exact integers with denominator $Q=10^6$. Every graph in \textup{V5} satisfies $\rho(G)\ge \frac{121104}{42025} > 2.8817$.
+\end{proposition}
+
+\begin{proof}
+Exact integer verification is performed by \texttt{verify/verify\_tw3.py} (\texttt{links}, \texttt{small}, \texttt{pieces 0 2}, \texttt{pieces 1 2}); see Section~\ref{sec:verify} for full receipts and audit controls.
+\end{proof}
+
+% =============================================================================
+\section{Proof of Theorem~\ref{thm:main}}
+\label{sec:proof}
+% =============================================================================
+
+Let $G\in\calT$ be a minimal counterexample, and let $H''$ be its simple $2$-connected reduced core from Lemma~\ref{lem:step2}, with $|V(H'')|\ge 4$, $\delta(H'')\ge 3$, no $2$-link cut, and $\tw(H'')\le 3$ (since $H''$ is a minor of~$G$). Recall that every graph of treewidth at most~$3$ on at least~$4$ vertices admits a \emph{smooth} tree decomposition of width~$3$~\cite{Bodlaender1998}: every bag has size exactly~$4$, and every pair of adjacent bags intersects in exactly~$3$ vertices (so the tree has $|V|-3$ bags). We split into two cases according to whether $H''$ is $3$-connected.
+
+\subsection{Case 1: \texorpdfstring{$H''$}{H''} is \texorpdfstring{$3$}{3}-connected}
+
+If $|V(H'')|=4$, then $\delta(H'')\ge 3$ forces $H''=K_4$, contradicting V5 in Proposition~\ref{prop:certified}.
+
+Now assume $|V(H'')|\ge 5$. Fix a smooth tree decomposition $\mathbb{T}$ of $H''$ of width~$3$. Pick a leaf bag $B_0 = \{r\}\cup t_0$ of $\mathbb{T}$, where $r$ appears in no other bag of $\mathbb{T}$, and root $\mathbb{T}$ at $B_0$. Assign every link of $H''$ to the unique highest bag of $\mathbb{T}$ containing both of its endpoints. For every non-root bag $B$ with parent $B'$ and adhesion $t = B\cap B'$ ($|t|=3$), let the \emph{piece on $t$}, denoted $N_B$, consist of all vertices strictly below $B'$ together with all links assigned to $B$ or its descendants.
+
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Exterior connectivity and treewidth:} For every non-root bag $B$, the exterior $F_B = G - N_B$ contains the root vertex $r$. Because $H''$ is $3$-connected, the component of $F_B\setminus t$ containing $r$ must send edges to all three vertices of $t$ (if it missed some $t_i\in t$, then $t\setminus\{t_i\}$ would separate $r$ from $t_i$ in $H''$, contradicting $3$-connectivity). Every other component of $F_B\setminus t$ also attaches to $t$ by connectivity of $H''$, so all of $F_B$ is connected through $r$ and $t$. Furthermore, deleting the subtree below $B'$ leaves a width-$3$ tree decomposition of $F_B$ whose bag $B'$ contains $t$, so Lemma~\ref{lem:legality}(ii) applies.
+  \item \emph{Decomposition into $c$-pieces:} Any union of sibling pieces sharing the same adhesion $t$ is a \emph{join} of \emph{$c$-pieces}, where a $c$-piece on $t$ corresponds to a single child bag $t\cup\{c\}$: it consists of the center $c$, its links to $t$ (assigned to $t\cup\{c\}$), and the pieces sitting on the three sub-adhesions $\{c,t_i,t_j\}$ below $t\cup\{c\}$.
+  \item \emph{Subcase $|V(H'')|=5$:} Here $\mathbb{T}$ has two bags $\{r\}\cup t_0$ and $\{c\}\cup t_0$. Both $r$ and $c$ have degree~$3$ in $H''$, forming two cubic stars on the same terminal triple $t_0$, which lie in $\mathcal{I}$ by V1. The exterior $F$ of their join consists of the links of $H''$ inside $t_0$. Since every vertex of $t_0$ has degree at least~$3$ in $H''$ and at most two neighbors in $\{r,c\}$, every vertex of $t_0$ is incident to at least one link inside $t_0$. A simple graph on $3$ vertices with minimum degree at least~$1$ has at least $2$ edges and is therefore connected; moreover, $t_0$ itself is a bag of size~$3$ containing all of $F$. Thus V2 applies, a contradiction.
+  \item \emph{Subcase $|V(H'')|\ge 6$:} The top piece (below $B_0$) has $|V(H'')|-4 \ge 2$ internal vertices. Choose an inclusion-minimal piece (either a single $c$-piece or a join of two sibling $c$-pieces on a common adhesion $t$) that contains at least~$2$ internal vertices. By minimality, every strict sub-piece has at most~$1$ internal vertex; a piece with $1$ internal vertex is a single cubic star (since $\delta(H'')\ge 3$ forces all three links to its adhesion $t$), which must lie in $\mathcal{I}$ by V1. If the minimal choice is a join of two sibling single-vertex stars on $t$, then V2 applies. Otherwise it is a single $c$-piece whose $1$--$3$ nonempty sub-pieces on $\{c,t_i,t_j\}$ are single irreducible stars from $\mathcal{I}$; since $\delta(H'')\ge 3$, $c$ has core degree at least~$3$, and every terminal of $t$ is attached (otherwise the remaining two terminals would form a $2$-separator of $H''$, contradicting $3$-connectivity). Thus V3 applies, a contradiction.
+\end{itemize}
+
+\subsection{Case 2: \texorpdfstring{$H''$}{H''} is not \texorpdfstring{$3$}{3}-connected}
+
+Consider the SPQR tree of the $2$-connected simple graph $H''$~\cite{DiBattistaTamassia1996} and pick a leaf node.
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item A leaf cannot be a bond ($P$-node): a bond with one virtual edge has at least two real links in parallel, contradicting simplicity of $H''$ (Lemma~\ref{lem:step2}).
+  \item A leaf cannot be a cycle ($S$-node): a cycle with one virtual edge has at least two real links in series, giving a $2$-link cut, contradicting Lemma~\ref{lem:step2}.
+\end{itemize}
+Therefore the leaf is a rigid ($R$-node) $3$-connected torso $J$ with exactly one virtual edge $xy$, representing a connected exterior $F_{\mathrm{ext}}$ of $G$ meeting $J$ at $\{x,y\}$. Because $J$ is obtained from $H''$ by contracting $F_{\mathrm{ext}}$ to the single edge $xy$, $J$ is a minor of $H''$ and hence $\tw(J)\le 3$. Note also that $F_{\mathrm{ext}}+xy$ is a minor of $G$ (contracting the connected torso $J\setminus xy$ to an edge), so any tree decomposition of $F_{\mathrm{ext}}$ of width $\le 3$ has a bag containing $\{x,y\}$, which glues directly to any bag of $J$ containing $\{x,y\}$.
+
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Subcase $|V(J)|=4$:} Since $J$ is $3$-connected on $4$ vertices, $J=K_4$, and $J\setminus xy$ is a two-terminal $K_4-e$ piece whose two internal vertices $u,v$ each have degree~$3$ in $H''$ (hence form irreducible stars in $\mathcal{I}$ by V1). By V4 in Proposition~\ref{prop:certified}, all $46$ such configurations are reducible via comparisons using neither deletion $O$ nor contraction $C_0$ (preserving bridgelessness, looplessness, and $\tw\le 3$), a contradiction.
+  \item \emph{Subcase $|V(J)|\ge 5$:} Take a smooth width-$3$ tree decomposition $\mathbb{T}_J$ of $J$, and root $\mathbb{T}_J$ at a bag $B_0=\{x,y,p,q\}$ containing the virtual edge $xy$. Assign each real link of $J$ to the highest bag containing both ends. Every non-root piece below $B_0$ misses at least one vertex of $B_0$; since $J$ is $3$-connected and $F_{\mathrm{ext}}$ replaces $xy$ by a connected graph, the exterior $F$ of every child piece is connected in $G$, and gluing the tree decomposition of $F_{\mathrm{ext}}$ (having a bag containing $\{x,y\}$) to $B_0$ preserves $\tw\le 3$. Just as in Case~1, if any child piece below $B_0$ has at least $2$ internal vertices, a minimal sub-piece with $\ge 2$ internal vertices falls into V2 or V3, a contradiction. Hence every child piece below $B_0$ is a single irreducible star from $\mathcal{I}$, and no triple of $B_0$ carries two child stars (else V2 applies). Since $|V(J)|\ge 5$, at least one child star exists on some $3$-subset of $B_0$:
+  \begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em,itemsep=1pt]
+    \item \emph{A star sits on $\{x,y,p\}$ (or symmetrically $\{x,y,q\}$):} Consider the $q$-piece on $\{x,y,p\}$ formed by $q$, its real links to $\{x,y,p\}$, and any stars on $\{x,p,q\}$ or $\{y,p,q\}$. If $q$ carries at least one star on $\{x,p,q\}$ or $\{y,p,q\}$, then the $q$-piece alone has at least $2$ internal vertices and falls into V3, with connected exterior containing $F_{\mathrm{ext}}$ and the star on $\{x,y,p\}$. Otherwise no star sits on $\{x,p,q\}$ or $\{y,p,q\}$. If a star sits on $\{x,y,q\}$, then symmetrically the $p$-piece on $\{x,y,q\}$ (consisting of $p$, its real links to $\{x,y,q\}$, and the star on $\{x,y,p\}$) lies in V3 with connected exterior containing $F_{\mathrm{ext}}$ and the star on $\{x,y,q\}$. Finally, if no star sits on $\{x,y,q\}$, $\{x,p,q\}$, or $\{y,p,q\}$, then $J$ has exactly five vertices ($x,y,p,q$ and the center $u$ of the star on $\{x,y,p\}$), so $q$ is a single irreducible star on $\{x,y,p\}$; joining $q$ with the star on $\{x,y,p\}$ yields a V2 configuration whose exterior contains $F_{\mathrm{ext}}$ (connecting $x$ and $y$) together with at least one real link from $p$ to $x$ or $y$ (since $\deg_J(p)\ge 3$ and $p$ has only two neighbors $u,q$ outside $\{x,y\}$), so the exterior is connected and V2 applies.
+    \item \emph{No star sits on $\{x,y,p\}$ or $\{x,y,q\}$:} Then all stars sit on $\{x,p,q\}$ and/or $\{y,p,q\}$ (at least one such star exists). Consider the $q$-piece on $\{x,y,p\}$ (consisting of $q$, its links to $\{x,y,p\}$, and the star(s) on $\{x,p,q\},\{y,p,q\}$). Its exterior is $F_{\mathrm{ext}}$ together with any real links between $p$ and $\{x,y\}$. If $p$ has a real link to $x$ or $y$, this exterior is connected and V3 applies to the $q$-piece on $\{x,y,p\}$. Symmetrically, if $q$ has a real link to $x$ or $y$, V3 applies to the $p$-piece on $\{x,y,q\}$. Finally, if neither $p$ nor $q$ has a real link to $x$ or $y$, then in the $3$-connected torso $J$, $x$ has no real link to $p$ or $q$, and can only attach to $J\setminus\{x,y\}$ via a single star on $\{x,p,q\}$ (at most one neighbor besides $y$), so $\deg_J(x)\le 2$, contradicting $3$-connectivity of $J$!
+  \end{enumerate}
+\end{itemize}
+
+Every case leads to a contradiction, proving $\rho(G)\ge 1$ for all $G\in\calT$.
+
+\subsection{Equality characterization}
+
+Suppose $G\in\calT$ satisfies $\rho(G)=1$, and suppose for contradiction that some $2$-connected block of $G$ is not a digon. Since $\rho$ multiplies over blocks and $\rho(B)\ge 1$ for every block $B$, choose a $2$-connected non-digon $G\in\calT$ with $\rho(G)=1$ minimizing $|E(G)|$. Then every $H\in\calT$ satisfies $\rho(H)\ge 1 = \rho_0$.
+
+Every reduction step in Sections~\ref{sec:links}--\ref{sec:proof} yields a \emph{strict} contradiction even at $\rho_0=1$:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item Every certificate in Lemma~\ref{lem:cert} (and hence all $18+3+46+28{,}166$ certificates in Lemmas~\ref{lem:step1}--\ref{lem:step3} and Proposition~\ref{prop:certified}) enforces a \emph{strict} third inequality $\sum w_i(\beta^{(i)}\cdot b) > \beta\cdot b$ on every generator of $\mathcal{G}_B$, so the proof of Lemma~\ref{lem:cert} still gives $\tau(G)^2 < A(G)C(G)/\rho_0 = \tau(G)^2$.
+  \item In Lemma~\ref{lem:step1}: for a single $j$-bundle or $j$-cycle ($j\ge 3$), $2(2^j-2) > j^2$ strictly. For an edge $e=xy$ with no parallel or series mate, equality in Cauchy--Schwarz forces $A(G\setminus e)/C(G\setminus e)=A(G/e)/C(G/e)$, hence $A(G\setminus e)C(G/e)=A(G/e)C(G\setminus e)$; however, $A(G\setminus e) - A(G/e)$ counts the acyclic orientations of $G\setminus e$ containing a directed path between $x$ and $y$, which is strictly positive because $G\setminus e$ is connected (orient a spanning tree from $x$ to $y$ and extend to an acyclic orientation), so $A(G\setminus e)>A(G/e)$, while $C(G\setminus e)\le C(G/e)$ (every totally cyclic orientation of $G\setminus e$ stays totally cyclic in $G/e$), making $A(G\setminus e)C(G/e) > A(G/e)C(G\setminus e)$ strict! For bundles and series classes of size $j\ge 4$, the strict inequality $\tau(G) < \frac{j}{j-2}\tau(G')$ gives $\rho(G)>\rho(G')\ge 1$.
+  \item All closed base cases ($10$ two-link cores and $4{,}096$ $K_4$ cores) satisfy $\rho > 1$ strictly.
+\end{itemize}
+Hence no $2$-connected non-digon in $\calT$ attains $\rho(G)=1$. This completes the proof of Theorem~\ref{thm:main}. \qed
+
+% =============================================================================
+\section{A Short Elementary Subdivision Inequality}
+\label{sec:subdivision}
+% =============================================================================
+
+Outside the proof of Theorem~\ref{thm:main}, the same two-terminal algebra yields a five-line unconditional inequality comparing $2$-edge path insertion against digon insertion, which isolates the exact $16/17$ loss factor in Chen~\cite[Theorem~3]{Chen2026} without invoking contraction $G/e$.
+
+\begin{proposition}[Unconditional $16/17$ subdivision lemma and dual]
+\label{prop:subdiv}
+Let $H$ be a connected, bridgeless multigraph with distinct terminals $x,y$. Let $H+S$ and $H+P$ be obtained by adding a $2$-edge path $S$ and a digon $P$ between $x$ and $y$, respectively. Then
+\begin{equation}
+  \rho(H+S) \;\ge\; \frac{16}{17}\,\min\bigl\{\rho(H),\,\rho(H+P)\bigr\}.
+  \label{eq:16-17}
+\end{equation}
+Dually, if $x$ and $y$ are non-adjacent in $H$, then $\rho(H+P)\ge \frac{16}{17}\min\{\rho(H/xy),\,\rho(H+S)\}$.
+\end{proposition}
+
+\begin{proof}
+Set $m:=\min\{\rho(H),\rho(H+P)\}$ and write $(A,C,\tau)$ for $H$, $(A',C',\tau')$ for $H/xy$, and $D:=H+P$. By the link transfer table of Section~\ref{sec:links},
+\[
+  (A,C,\tau)(H+S) = (3A+A',\,C+C',\,2\tau+\tau'),
+  \qquad
+  (A,C,\tau)(D) = (A+A',\,C+3C',\,\tau+2\tau').
+\]
+Notice the exact identity $2\tau(H+S) = 3\tau + \tau(D)$. Applying Cauchy--Schwarz gives
+\begin{align*}
+  4m\,\tau(H+S)^2
+  &\;\le\; \bigl(3\sqrt{AC} + \sqrt{A_D C_D}\bigr)^2 \\
+  &\;\le\; (2A + A_D)\Bigl(\frac{9}{2}C + C_D\Bigr)
+  \;=\; A(H+S)\Bigl(3C(H+S) + \frac{5}{2}C\Bigr).
+\end{align*}
+Because $C\le C'$, we have $C\le \frac{1}{2}(C+C')=\frac{1}{2}C(H+S)$, so $3C(H+S)+\frac{5}{2}C \le \frac{17}{4}C(H+S)$. Dividing by $4\tau(H+S)^2$ proves~\eqref{eq:16-17}. The dual inequality follows identically by swapping $A\leftrightarrow C$ and deletion $\leftrightarrow$ contraction using $A'\le A$.
+\end{proof}
+
+Combining Proposition~\ref{prop:subdiv} with Chen's theorem $\rho(2K)\ge 7/4$ for doubled multigraphs~\cite{Chen2026} immediately yields a conditional corollary for general (arbitrarily high treewidth) digon-and-path multigraphs with up to $7$ paths. We label it explicitly as conditional on~\cite{Chen2026}; Theorem~\ref{thm:main} does not use it.
+
+\begin{corollary}[Conditional on Chen's $\rho(2K)\ge 7/4$ bound~\cite{Chen2026}]
+\label{cor:k7}
+Assume that every connected loopless multigraph $K$ whose underlying graph contains a cycle satisfies $\rho(2K)\ge 7/4$ (where $2K$ doubles every edge of $K$). Let $G$ be any bridgeless multigraph obtained from a connected loopless multigraph by replacing each edge with either a digon $P$ or a $2$-edge path $S$, with $k\ge 1$ paths $S$. Then
+\[
+  \rho(G) \;\ge\; \frac{36}{25}\left(\frac{16}{17}\right)^{k-1}.
+\]
+In particular, $\rho(G)>1$ whenever $1\le k\le 7$.
+\end{corollary}
+
+\begin{proof}
+Induct on $k\ge 1$ and select a $2$-edge path $S$, setting $H:=G-S$.
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{$H$ has a bridge:} Then another $2$-edge path $S'$ lies in series with $S$. If $S$ and $S'$ form a $4$-cycle block, that block has $\rho(C_4)=2(2^4-2)/4^2=7/4$, while every remaining block either consists solely of digons ($\rho\ge 1$) or has at most $k-2$ paths (induction). Otherwise, merging the $4$-edge series class $S\serop S'$ into a single $S$-link drops $A$ by a factor at least~$4$, leaves $C$ unchanged, and drops $\tau$ by a factor at most~$2$ (as in Lemma~\ref{lem:step1}), so $\rho$ does not increase while $k$ drops by~$1$.
+  \item \emph{$H$ is bridgeless and $k\ge 2$:} Both $H$ and $H+P$ are bridgeless with $k-1\ge 1$ paths, so Proposition~\ref{prop:subdiv} and the induction hypothesis give $\rho(G)\ge \frac{16}{17}\cdot \frac{36}{25}(16/17)^{k-2}$.
+  \item \emph{$H$ is bridgeless and $k=1$:} Here $H$ consists entirely of digons. If the underlying graph of $H$ contains a cycle (including parallel digons), then both $H$ and $H+P$ are doubled graphs with a cycle, so Chen's bound and Proposition~\ref{prop:subdiv} give $\rho(G)\ge \frac{16}{17}\cdot\frac{7}{4} = \frac{28}{17} > \frac{36}{25}$. Otherwise $G$ consists of a cycle of $\ell-1\ge 1$ digons and one $2$-edge path $S$, with digon-trees attached ($\rho=1$ per digon block). Direct evaluation gives
+  \[
+    \rho(G) \;=\; \frac{(2^{\ell+1}-2)\cdot 2\cdot 3^{\ell-1}}{4^{\ell-2}(\ell+3)^2},
+  \]
+  which equals $36/25$ at $\ell=2$ (the graph $P\parop S$) and strictly increases for all $\ell\ge 2$.
+\end{itemize}
+Since $\frac{36}{25}(16/17)^6 = \frac{603979776}{603439225} > 1$, we obtain $\rho(G)>1$ for all $1\le k\le 7$.
+\end{proof}
+
+% =============================================================================
+\section{Independent Exact Verification}
+\label{sec:verify}
+% =============================================================================
+
+All finite claims in Lemmas~\ref{lem:step1}--\ref{lem:step3} and Proposition~\ref{prop:certified} are verified by the standalone script \texttt{verify/verify\_tw3.py} ($358$ lines of pure Python~$3$ standard library using exact arbitrary-precision integers and \texttt{fractions.Fraction}, with zero floating-point arithmetic in any assertion and zero code shared with certificate search). The verifier enforces \texttt{if not \_\_debug\_\_: sys.exit(...)} so assertions cannot be stripped by \texttt{-O}, and executes under \texttt{python3 -B -W error} with zero warnings.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllr@{}}
+\toprule
+Command (\texttt{verify/}) & Scope checked (exact integer / \texttt{Fraction}) & Verified result & Time \\
+\midrule
+\texttt{verify\_tw3.py links} & $18$ link pairs $+$ $3$ special $+$ $46$ $K_4$-torsos & $67/67$ OK & $<1\text{ s}$ \\
+\texttt{verify\_tw3.py small} & $4{,}096$ $K_4$ cores, $10$ two-link cores, $j\in[3,59]$ & $\min\rho = \frac{121104}{42025}$ & $<1\text{ s}$ \\
+\texttt{verify\_tw3.py pieces 0 2} & Shard $0/2$ of $138{,}476$ raw / $28{,}166$ distinct & $14{,}083/14{,}083$ OK & $\approx 9\text{ s}$ \\
+\texttt{verify\_tw3.py pieces 1 2} & Shard $1/2$ of $138{,}476$ raw / $28{,}166$ distinct & $14{,}083/14{,}083$ OK & $\approx 9\text{ s}$ \\
+\texttt{verify\_tw3.py xcheck} & $60$ random gluings vs state sums \& brute force & $60/60$ exact & $\approx 1\text{ s}$ \\
+\texttt{verify\_tw3.py controls} & $112$ corrupted or misapplied certificates & $112/112$ rejected & $<1\text{ s}$ \\
+\texttt{lemma\_checks.py} & $600$ random graphs for Prop.~\ref{prop:subdiv} \& Cor.~\ref{cor:k7} & $600/600$ OK & $<1\text{ s}$ \\
+\bottomrule
+\end{tabular}
+\caption{One-command verification receipts (\texttt{./verify\_all.sh}, total runtime under $25$ seconds on a single core).}
+\label{tab:receipts}
+\end{table}
+
+Note that \texttt{verify\_tw3.py} does not merely loop over keys present in the certificate archives (\texttt{links\_cert.json}, \texttt{torso\_cert.json}, \texttt{pieces\_stars.json.gz}, \texttt{pieces\_0.json.gz}, \texttt{pieces\_1.json.gz}): it independently enumerates all $138{,}476$ raw configurations in V1--V3, canonicalizes each up to terminal permutation, verifies that every distinct signature ($28{,}166$ total) has a stored certificate, checks every legality constraint of Lemma~\ref{lem:legality} (no terminal contractions, center degree $\ge 3$, coverage of every terminal with $\mu_i\ge 3$, edge budget $|E(N_i)|\le |E(N)|$), checks $u_i,v_i,w_i\ge 0$ and $u_i v_i\ge w_i^2$, and checks the exact integer dot products against all $8$ acyclic, $8$ totally cyclic, and $5$ spanning-forest cone generators of Lemma~\ref{lem:cones}. Across all $28{,}166$ three-terminal certificates, the tightest strict margin on the spanning-forest cone is $1.0026$ (attained on the star \texttt{PPT}).
+
+In addition to the built-in \texttt{xcheck} and \texttt{controls} audits, an independent automated adversarial review re-enumerated V3 with stars in all positions ($165{,}080$ raw placements hitting the exact same $28{,}166$ canonical certificates), checked $14{,}479$ direct gluings onto concrete exteriors ($5{,}838$ containing exterior bridges), confirmed the structural inevitability claim on all valid cores of $5$--$7$ vertices and $4{,}000$ random cores up to $14$ vertices, and directly tested Theorem~\ref{thm:main} on $194{,}407$ random multigraphs of treewidth at most~$3$ with zero failures and equality strictly on digon-block graphs.
+
+% =============================================================================
+\section*{Declarations, Scope, and AI-Assistance Disclosure}
+\addcontentsline{toc}{section}{Declarations, Scope, and AI-Assistance Disclosure}
+% =============================================================================
+
+\noindent\textbf{Author and independence.} James Kurz (\texttt{james.kurz@gmail.com}, ORCID \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}) is an independent researcher with no institutional affiliation.
+
+\noindent\textbf{AI assistance and review status.} This manuscript and its certificate verification suite were developed with extensive AI research assistance (large language models used for proof exploration, certificate search, independent code generation, adversarial review, and manuscript drafting) under the direction of the author, who takes responsibility for the claims and repository. The author has not verified every line of every proof or certificate table by hand, and the manuscript has not yet undergone external human peer review.
+
+\noindent\textbf{Verification scope.} Theorem~\ref{thm:main} and Corollary~\ref{cor:dual} are unconditional and self-contained; their finite reductions are mechanically verified in exact integer arithmetic by \texttt{verify/\allowbreak verify\_tw3.py} (Table~\ref{tab:receipts}), while the structural graph-theoretic arguments (Lemmas~\ref{lem:cert}--\ref{lem:legality} and Section~\ref{sec:proof}) are prose proofs. Proposition~\ref{prop:subdiv} is an unconditional prose proof checked numerically on $600$ random graphs; Corollary~\ref{cor:k7} is explicitly conditional on Chen's $\rho(2K)\ge 7/4$ theorem~\cite{Chen2026}.
+
+\noindent\textbf{Code and data availability.} The manuscript source, exact integer certificates, and one-command verifier are archived at \url{https://github.com/jameskurz-personal/merino-welsh-treewidth-three}. Corrections and comments are welcome at \texttt{james.kurz@gmail.com}.
+
+\begingroup
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+
+\bibitem{BekeCsajiCsikvariPituk2024}
+Cs.~Beke, G.~K.~Cs\'aji, P.~Csikv\'ari, and S.~Pituk,
+\emph{The Merino--Welsh conjecture is false for matroids},
+Adv.\ Math.\ \textbf{446} (2024), 109674.
+
+\bibitem{Bodlaender1998}
+H.~L.~Bodlaender,
+\emph{A partial $k$-arboretum of graphs with bounded treewidth},
+Theoret.\ Comput.\ Sci.\ \textbf{209} (1998), no.~1--2, 1--45.
+
+\bibitem{Chen2026}
+J.~Chen,
+\emph{The multiplicative Merino--Welsh inequality for graphs of minimum degree at least three},
+preprint, December 2026, \texttt{arXiv:2612.32558}.
+
+\bibitem{CondeMerino2009}
+R.~Conde and C.~Merino,
+\emph{Comparing the number of acyclic and totally cyclic orientations with that of spanning trees of a graph},
+Int.\ J.\ Math.\ Combin.\ \textbf{2} (2009), 79--89.
+
+\bibitem{Csikvari2026}
+P.~Csikv\'ari,
+\emph{Around the Merino--Welsh conjecture: improving Jackson's inequality},
+European J.\ Combin.\ \textbf{137} (2026), 104402.
+
+\bibitem{daFonsecaGoyal2026}
+C.~M.~da~Fonseca and D.~D.~Goyal,
+\emph{The multiplicative Merino--Welsh conjecture for simple graphs},
+preprint, December 2026, \texttt{arXiv:2612.39953}.
+
+\bibitem{DiBattistaTamassia1996}
+G.~Di~Battista and R.~Tamassia,
+\emph{On-line planarity testing},
+SIAM J.\ Comput.\ \textbf{25} (1996), no.~5, 956--997.
+
+\bibitem{Goyal2026}
+D.~D.~Goyal,
+\emph{Multiplicative Merino--Welsh inequalities},
+Zenodo preprint, December 2026, DOI \href{https://doi.org/10.5281/zenodo.25143595}{\texttt{10.5281/zenodo.25143595}}.
+
+\bibitem{Jackson2010}
+B.~Jackson,
+\emph{An inequality for Tutte polynomials},
+Combinatorica \textbf{30} (2010), no.~1, 69--81.
+
+\bibitem{LasVergnas1980}
+M.~Las~Vergnas,
+\emph{Convexity in oriented matroids},
+J.\ Combin.\ Theory Ser.~B \textbf{29} (1980), no.~2, 231--243.
+
+\bibitem{MerinoWelsh1999}
+C.~Merino and D.~J.~A.~Welsh,
+\emph{Forests, colorings and acyclic orientations of the square lattice},
+Ann.\ Comb.\ \textbf{3} (1999), 417--429.
+
+\bibitem{NobleRoyle2014}
+S.~D.~Noble and G.~F.~Royle,
+\emph{The Merino--Welsh conjecture holds for series--parallel graphs},
+European J.\ Combin.\ \textbf{38} (2014), 24--35.
+
+\bibitem{Ok2016}
+S.~Ok,
+\emph{Aspects of the Tutte polynomial},
+Ph.D.\ thesis, DTU Compute PHD-2015, no.~384, Technical University of Denmark, 2016.
+
+\bibitem{Stanley1973}
+R.~P.~Stanley,
+\emph{Acyclic orientations of graphs},
+Discrete Math.\ \textbf{5} (1973), no.~2, 171--178.
+
+\bibitem{Thomassen2010}
+C.~Thomassen,
+\emph{Spanning trees and orientations of graphs},
+J.\ Combin.\ \textbf{1} (2010), no.~2, 101--111.
+
+\bibitem{Vali2026}
+B.~V\'ali,
+\emph{The Merino--Welsh conjecture for sparse and dense graphs},
+preprint, November 2026, \texttt{arXiv:2611.15008}.
+
+\bibitem{XuDongXu2026}
+S.~Xu, F.~Dong, and K.~Xu,
+\emph{The multiplicative Merino--Welsh inequality for chordal graphs},
+preprint, October 2026, \texttt{arXiv:2610.25817}.
+
+\end{thebibliography}
+\endgroup
+
+\end{document}

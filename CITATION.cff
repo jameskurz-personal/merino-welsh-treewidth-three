@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+type: software
+message: "Please cite the paper and the version of the accompanying software you used."
+title: "The Multiplicative Merino–Welsh Conjecture for Multigraphs of Treewidth at Most Three"
+version: "1.0.0"
+date-released: "2026-12-30"
+repository-code: "https://github.com/jameskurz-personal/merino-welsh-treewidth-three"
+license: "MIT"
+authors:
+  - family-names: Kurz
+    given-names: James
+    affiliation: Independent Researcher
+    email: james.kurz@gmail.com
+    orcid: "https://orcid.org/0009-0005-1784-7675"
+abstract: >-
+  Computer-assisted proof that every finite loopless, bridgeless multigraph G
+  of treewidth at most three satisfies T_G(2, 0) T_G(0, 2) >= T_G(1, 1)^2,
+  with equality precisely when every 2-connected block is a pair of parallel
+  edges, together with the same result for finite loopless, bridgeless planar
+  multigraphs whose dual has treewidth at most three. Local configurations are
+  eliminated by exact integer certificates checked by a standard-library Python
+  verifier.
+keywords:
+  - tutte-polynomial
+  - treewidth
+  - multigraphs
+  - graph-orientations
+  - computer-assisted-proof
+preferred-citation:
+  type: article
+  title: "The Multiplicative Merino–Welsh Conjecture for Multigraphs of Treewidth at Most Three"
+  version: "1.0.0"
+  authors:
+    - family-names: Kurz
+      given-names: James
+      affiliation: Independent Researcher
+      email: james.kurz@gmail.com
+      orcid: "https://orcid.org/0009-0005-1784-7675"
+  year: 2026

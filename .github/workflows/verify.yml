@@ -1,0 +1,43 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-certificates:
+    name: Exact integer certificate verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run full exact verification suite
+        run: ./verify_all.sh --no-latex
+
+  latex:
+    name: LaTeX manuscript build (Tectonic)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Tectonic
+        uses: wtfjoke/setup-tectonic@v3
+      - name: Compile paper/paper.tex in temporary directory
+        run: |
+          TMP="$(mktemp -d)"
+          cp paper/paper.tex "$TMP/paper.tex"
+          cd "$TMP"
+          tectonic -X compile paper.tex --keep-logs
+          test -s paper.pdf
